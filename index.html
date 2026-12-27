@@ -206,7 +206,8 @@ nombres:'La identidad de género tiene su propio procedimiento, en la <a href="#
 adopcion:'La Ley 21.760 deroga esta ley, pero esa derogación todavía no rige. Abajo se indica desde cuándo.',
 administracion:'También se conoce como Ley Orgánica Constitucional de Bases Generales de la Administración del Estado.'};
 let C=[],L={},shown=30,book='',last='',lastMode='p',wait=null,cur=null,turn=0;
-const get=u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()});
+// GitHub Pages deja guardar los archivos 10 minutos. no-cache pregunta siempre si hay una versión nueva; si no la hay, usa la guardada.
+const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const fecha=d=>{const [y,m,x]=d.split('-');return +x+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m-1]+' de '+y};
 const bcn=(id,p)=>'https://www.bcn.cl/leychile/navegar?idNorma='+id+(p?'&idParte='+p:'');
 // Cada cuerpo se descarga la primera vez que se necesita.
@@ -401,6 +402,9 @@ $('ley').onchange=()=>{const v=$('ley').value,q=$('q').value.trim();if(q&&locati
 $('f').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(!q){$('q').focus();return}$('q').blur();search(q)};
 // go() ya dibujó la vista; el hashchange que provoca no la repite.
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h===cur){cur=null;return}cur=null;route(h)});
+// Si esta página salió de una copia guardada y ya hay otra publicada, se recarga una sola vez.
+if(location.protocol==='https:'||location.hostname==='localhost')fetch(location.pathname,{cache:'no-cache'}).then(r=>{const m=r.ok&&r.headers.get('last-modified'),k='pagina-al-dia';
+  if(m&&new Date(m)-new Date(document.lastModified)>1000&&sessionStorage.getItem(k)!==m){sessionStorage.setItem(k,m);if(!$('q').value)location.reload()}}).catch(()=>{});
 Promise.all([get('leyes.json'),get('portada.json').catch(()=>null)]).then(([c,pt])=>{C=c;PT=pt;const g=(t,f)=>`<optgroup label="${t}">${c.filter(f).map(l=>`<option value="${l.id}">${esc(l.t)}${/^Ley/.test(l.c)?' ('+l.c.slice(4)+')':''}</option>`).join('')}</optgroup>`;
   $('ley').innerHTML='<option value="">Todos</option>'+[...new Set(c.map(l=>l.g))].map(x=>g(x,l=>l.g===x)).join('');
   setMode(mode());route();if(wait)search(wait)}).catch(fail);
