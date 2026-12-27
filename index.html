@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Buscador y lector de la Constitución, códigos y leyes de Chile, sin publicidad. Arriba se elige el cuerpo normativo en un menú desplegable y se busca por palabra clave o por norma. Se lee cada artículo con sus modificaciones y, aparte, los proyectos de ley en trámite. Página blanca con cabecera azul y acento rojo. También: códigos legales en línea.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Consulta gratis y sin publicidad la Constitución, los códigos y leyes de Chile: busca por número de artículo o por palabras, o recorre el índice.">
+<link rel="canonical" href="https://buscaleyes.cl/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1220);--ink:light-dark(#14182a,#e9ebf4);--soft:light-dark(#555c74,#a9b0c8);--line:light-dark(#d9dce8,#2c3350);--head:light-dark(#1b3fae,#16307f);--link:light-dark(#1b3fae,#9db6ff);--red:light-dark(#c8202f,#ff7d87);--tint:light-dark(#eef1fb,#182040);--mark:light-dark(#ffe08a,#6b5310)}
@@ -128,6 +129,7 @@ footer p{max-width:75ch;margin:0 0 8px}
 <footer>
 <p>Los textos provienen de <a href="https://www.bcn.cl/leychile/">Ley Chile, Biblioteca del Congreso Nacional</a>, en la versión vigente al 26 y 27 de diciembre de 2026. Los proyectos de ley provienen de Ley Chile y del <a href="https://tramitacion.senado.cl/appsenado/templates/tramitacion/index.php">Senado</a>, consultados el 26 y 27 de diciembre de 2026.</p>
 <p>Esta página es informativa y no reemplaza la publicación oficial. Las tildes y mayúsculas de los títulos del índice se adaptaron para facilitar la lectura; los artículos conservan el texto de la fuente.</p>
+<p><a href="https://buscaleyes.cl/leyes/">Todas las leyes y códigos, artículo por artículo</a></p>
 </footer>
 <script>
 {
@@ -205,7 +207,7 @@ retroactivo:'La fuente conserva la ortografía original de 1861, por ejemplo “
 nombres:'La identidad de género tiene su propio procedimiento, en la <a href="#identidad">Ley 21.120</a>. El cambio del orden de los apellidos está en el <a href="#registrocivil-art-17-bis">artículo 17 bis de la Ley sobre Registro Civil</a>.',
 adopcion:'La Ley 21.760 deroga esta ley, pero esa derogación todavía no rige. Abajo se indica desde cuándo.',
 administracion:'También se conoce como Ley Orgánica Constitucional de Bases Generales de la Administración del Estado.'};
-let C=[],L={},shown=30,book='',last='',lastMode='p',wait=null,cur=null,turn=0;
+let C=[],L={},shown=30,book='',last='',lastMode='p',wait=new URLSearchParams(location.search).get('q'),cur=null,turn=0; // ?q= llega desde el buscador de las páginas de cada artículo
 // GitHub Pages deja guardar los archivos 10 minutos. no-cache pregunta siempre si hay una versión nueva; si no la hay, usa la guardada.
 const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw r.status;return r.json()});
 const fecha=d=>{const [y,m,x]=d.split('-');return +x+' de '+['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m-1]+' de '+y};
@@ -409,7 +411,7 @@ if(location.protocol==='https:'||location.hostname==='localhost')fetch(location.
   if(m&&new Date(m)-new Date(document.lastModified)>1000&&sessionStorage.getItem(k)!==m){sessionStorage.setItem(k,m);if(!$('q').value)location.reload()}}).catch(()=>{});
 Promise.all([get('leyes.json'),get('portada.json').catch(()=>null)]).then(([c,pt])=>{C=c;PT=pt;const g=(t,f)=>`<optgroup label="${t}">${c.filter(f).map(l=>`<option value="${l.id}">${esc(l.t)}${/^Ley/.test(l.c)?' ('+l.c.slice(4)+')':''}</option>`).join('')}</optgroup>`;
   $('ley').innerHTML='<option value="">Todos</option>'+[...new Set(c.map(l=>l.g))].map(x=>g(x,l=>l.g===x)).join('');
-  setMode(mode());route();if(wait)search(wait)}).catch(fail);
+  setMode(mode());route();if(wait){$('q').value=wait;history.replaceState(null,'',location.pathname);search(wait)}}).catch(fail);
 }
 </script>
 </body>
