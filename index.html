@@ -39,6 +39,7 @@ fieldset :focus-visible+span,#ley:focus-visible{outline:3px solid #fff;outline-o
 #q::placeholder{color:#5b6177}
 #q:focus-visible,form button:focus-visible{outline-color:#fff}
 @media(min-width:860px) and (min-height:600px){form{position:sticky;top:0;z-index:2;grid-template-columns:minmax(0,240px) auto minmax(0,1fr);padding-block:10px 14px}html{scroll-padding-top:110px}}
+h4.g4{font-size:18px;margin:0 0 10px}.rx{margin:14px 0 6px}.rx+.quick{margin-bottom:18px}
 .laws{list-style:none;margin:0 0 36px;padding:0;border-bottom:1px solid var(--line)}
 .g{font:600 17px/1.3 inherit;color:var(--soft);margin:20px 0 8px}
 .laws a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 4px;border-top:1px solid var(--line);text-decoration:none}
@@ -134,6 +135,23 @@ const $=i=>document.getElementById(i),M=$('m'),esc=s=>String(s).replace(/[&<>"']
 // Normaliza sin cambiar el largo del texto, para poder resaltar por posición.
 const fold=s=>[...s].map(c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().slice(0,c.length).padEnd(c.length)).join('');
 const FAV={
+garantiassalud:[['38','Falta de servicio en hospitales públicos'],['40','Prescripción: cuatro años'],['41','Daño moral'],['43','Mediación previa a la demanda'],['45','Plazo de la mediación'],['53','Acuerdo en la mediación']],
+pacientes:[['4','Seguridad en la atención'],['10','Derecho a la información'],['12','Ficha clínica'],['13','Conservación y acceso a la ficha'],['14','Consentimiento informado'],['15','Cuándo no se exige consentimiento'],['37','Reclamos']],
+sanitario:[['112','Quién puede ejercer la medicina'],['113','Ejercicio ilegal de la profesión'],['119','Interrupción del embarazo'],['119-ter','Objeción de conciencia'],['111-i','Daños por productos defectuosos'],['174','Multas y sanciones']],
+saludpublica:[['117','Controversias con isapres y Fonasa'],['121','Fiscalización de los prestadores'],['141-bis','Prohibición de exigir cheques en garantía'],['173-bis','La misma prohibición, en isapres']],
+saludmental:[['4','Consentimiento informado'],['9','Derechos de la persona'],['11','Hospitalización psiquiátrica'],['13','Hospitalización involuntaria']],
+paliativos:[['2','Qué es una enfermedad terminal o grave'],['3','Derechos del paciente']],
+investigacionmedica:[['10','Quién puede investigar'],['11','Consentimiento de la persona']],
+trasplantes:[['2-bis','Quiénes son donantes'],['11','Certificación de la muerte'],['13','Comercio de órganos']],
+licencias:[['5','Licencias sin fundamento médico']],
+mediacionsalud:[['2','Qué reclamos admiten mediación'],['17','Principios'],['22','Presentación del reclamo'],['29','Falta de comparecencia'],['31','Plazo'],['35','Alternativas de acuerdo']],
+consentimiento:[['1','Deber de informar'],['11','Cuándo no se exige consentimiento'],['12','Forma del consentimiento'],['13','Estado de salud terminal']],
+fichaclinica:[['2','Qué es la ficha clínica'],['6','Contenido mínimo'],['10','Acceso a la ficha'],['12','Eliminación']],
+derechospaciente:[['4','Seguridad en la atención'],['8','Uso de imágenes del paciente'],['12','Derecho a la información'],['17','Alta voluntaria']],
+reclamosalud:[['7','Presentación del reclamo'],['11','Plazo de respuesta'],['14','Reclamo ante la Intendencia de Prestadores']],
+comitesetica:[['8','Funciones'],['13','Cuándo se debe consultar al comité'],['14','Valor de su opinión']],
+telesalud:[['8','Confidencialidad de los datos'],['13','Deber de información'],['16','Ficha clínica']],
+hospitales:[['18','Dirección técnica'],['20','Deberes de los profesionales tratantes']],
 constitucion:[['1','Personas, familia y Estado'],['8','Probidad y publicidad'],['19','Derechos fundamentales'],['20','Recurso de protección'],['21','Recurso de amparo'],['76','Función judicial']],
 civil:[['1437','Fuentes de las obligaciones'],['1445','Requisitos del acto jurídico'],['1489','Condición resolutoria tácita'],['1545','Fuerza obligatoria del contrato'],['1698','Carga de la prueba'],['2314','Responsabilidad por daños'],['2515','Prescripción extintiva']],
 penal:[['1','Concepto de delito'],['10','Eximentes'],['11','Atenuantes'],['12','Agravantes'],['94','Prescripción de la acción penal'],['391','Homicidio'],['397','Lesiones graves'],['432','Robo y hurto'],['467','Estafa']],
@@ -177,7 +195,9 @@ prediosrusticos:[['5','Forma del contrato'],['7','Prohibición de subarrendar'],
 leasing:[['25','Contrato'],['26','Escritura e inscripción'],['27','Cuándo se celebra la compraventa'],['31','Incumplimiento del vendedor'],['40','Tribunal competente'],['45','Subsidio habitacional']],
 credito:[['1','Concepto'],['2','Interés'],['6','Interés corriente y máximo convencional'],['8','Intereses excesivos'],['9','Intereses sobre intereses'],['10','Pago anticipado'],['16','Mora']],
 prenda:[['1','Concepto'],['2','Formalidades'],['5','Bienes que se pueden dar en prenda'],['25','Inscripción'],['28','Registro de prendas'],['29','Realización de la prenda'],['39','Delitos']]};
-const NOTA={karin:'Esta ley modifica otras normas. Lo que hoy rige sobre acoso y violencia en el trabajo está en el <a href="#trabajo-art-211-a">Código del Trabajo, artículos 211-A y siguientes</a>, donde los cambios ya aparecen incorporados.',
+const NOTA={garantiassalud:'La responsabilidad sanitaria está en los <a href="#garantiassalud-art-38">artículos 38 a 42</a> y la mediación previa a la demanda, en los <a href="#garantiassalud-art-43">artículos 43 y siguientes</a>.',
+saludpublica:'Este decreto reúne en un solo texto el Decreto Ley 2.763 de 1979 y las leyes 18.933 (isapres) y 18.469 (régimen de salud).',
+karin:'Esta ley modifica otras normas. Lo que hoy rige sobre acoso y violencia en el trabajo está en el <a href="#trabajo-art-211-a">Código del Trabajo, artículos 211-A y siguientes</a>, donde los cambios ya aparecen incorporados.',
 transparencia:'Se muestra la Ley de Transparencia de la función pública, contenida en el artículo primero de la Ley 20.285. Los demás artículos, que modifican otras leyes, están en la BCN.',
 matrimonio:'Se muestra la Ley de Matrimonio Civil completa, contenida en el artículo primero de la Ley 19.947. Los demás artículos de esa ley, que modifican otras normas, están en la BCN.',
 prenda:'Se muestra la ley contenida en el artículo 14 de la Ley 20.190. Los demás artículos de la Ley 20.190 tratan otras materias y están en la BCN.',
@@ -209,16 +229,20 @@ const AP='Apéndice del Código Civil',APX=['alimentos','familia','vif','arrenda
 const card=l=>`<li><a href="#${l.id}"><b>${esc(l.t)}</b><i>${(l.id==='constitucion'?169:l.num).toLocaleString('es-CL')} artículos</i><span>${esc(l.o)}${l.id==='constitucion'?', con 56 disposiciones transitorias':''}</span></a></li>`;
 const apx=()=>`<ul class="laws">${C.filter(l=>l.g===AP).map(card).join('')}</ul><p class="info">También suelen incluirse en el apéndice: ${APX.map(s=>C.find(l=>l.id===s)).map(l=>`<a href="#${l.id}">${esc(l.t)}</a>`).join(', ')}.</p>`;
 const apendice=()=>{hero(AP);M.innerHTML=`<p class="info">Leyes que complementan el <a href="#civil">Código Civil</a> y que las ediciones del código suelen reunir al final. No hay una lista oficial única.</p>${apx()}`};
+// Responsabilidad médica: además de sus normas, enlaza los artículos generales que ya están en otros cuerpos.
+const RM='Responsabilidad médica',RMX=[['civil','Código Civil',[['1547','Grados de culpa'],['1558','Perjuicios que se indemnizan'],['2314','Obligación de indemnizar'],['2316','Quiénes responden'],['2317','Solidaridad'],['2320','Responsabilidad por el hecho ajeno'],['2329','Reparación de todo daño'],['2332','Prescripción']]],['penal','Código Penal',[['491','Negligencia de médicos y otros profesionales'],['490','Cuasidelitos por imprudencia temeraria'],['492','Cuasidelitos con infracción de reglamentos'],['247','Secreto profesional'],['313-a','Ejercicio ilegal de la medicina']]],['administracion','Ley de Bases de la Administración del Estado',[['42','Falta de servicio']]]];
+const rmed=()=>`<ul class="laws">${C.filter(l=>l.g===RM).map(card).join('')}</ul><h4 class="g4">Artículos de otros cuerpos que también se aplican</h4>${RMX.map(([s,t,L])=>`<p class="rx"><a href="#${s}">${t}</a></p><ul class="quick">${L.map(([a,x])=>`<li><a href="#${s}-art-${a}"><b>${a==='313-a'?'313 A':a}</b> ${x}</a></li>`).join('')}</ul>`).join('')}`;
+const respmed=()=>{hero(RM);M.innerHTML=`<p class="info">Normas sobre la responsabilidad de médicos, hospitales y clínicas, los derechos del paciente y la mediación y los reclamos en salud. Es una selección de esta página, no una lista oficial.</p>${rmed()}`};
 let PT=null; // los cinco primeros boletines de cada orden
 const mini=(t,d,h,L,dato,todo)=>`<section><h2>${t}</h2><p>${d}</p><ul>${L.map(p=>`<li><a href="#boletines-n-${esc(p.b)}"><span>${esc(p.t)}</span></a><small>Boletín ${esc(p.b)}. ${esc(dato(p))}</small></li>`).join('')}</ul><a class="bt" href="#${h}">${todo}</a></section>`;
 const portada=()=>PT?`<div class="dos">${mini('Últimos boletines ingresados','Del ingreso más reciente al más antiguo.','boletines-ingreso',PT.ingreso,p=>'Ingresó el '+dm(p.i),'Ver todos por fecha de ingreso')}${mini('Boletines más importantes','Según la urgencia y la etapa de cada proyecto.','boletines-importancia',PT.importancia,p=>(p.u?'Urgencia: '+p.u.toLowerCase()+'. ':'')+cam(p.e).replace(/ \(.*/,''),'Ver todos por importancia')}</div>`:'';
 const home=()=>{hero('Constitución, códigos y leyes de Chile');
-  M.innerHTML=`<a class="pjb" href="#boletines"><b>Boletines en el Congreso</b><span>Últimos ingresados, más importantes y por materia</span></a><h2>Elige qué quieres consultar</h2>${[...new Set(C.map(l=>l.g))].map(g=>`<h3 class="g">${g}</h3>${g===AP?apx():`<ul class="laws">${C.filter(l=>l.g===g).map(card).join('')}</ul>`}`).join('')}<p class="info">También puedes buscar arriba en todos los cuerpos a la vez o elegir uno en el menú.</p>`};
+  M.innerHTML=`<a class="pjb" href="#boletines"><b>Boletines en el Congreso</b><span>Últimos ingresados, más importantes y por materia</span></a><h2>Elige qué quieres consultar</h2>${[...new Set(C.map(l=>l.g))].map(g=>`<h3 class="g">${g}</h3>${g===AP?apx():g===RM?rmed():`<ul class="laws">${C.filter(l=>l.g===g).map(card).join('')}</ul>`}`).join('')}<p class="info">También puedes buscar arriba en todos los cuerpos a la vez o elegir uno en el menú.</p>`};
 const lawHome=l=>{hero(l.t);const fav=(FAV[l.id]||[]).filter(([a])=>l.by[a]);
   const row=j=>`<li><a href="#${l.id}-${top2(l,j)===j?'t':'s'}-${j}"><span>${esc(nm(l,j))}</span><span class="r">${range(l,j)}</span></a></li>`;
   M.innerHTML=`<p class="info">${esc(l.o)}. Versión vigente desde el ${fecha(l.v)}. <a href="${bcn(l.b)}">Ver en la BCN</a></p>`+(NOTA[l.id]?`<p class="info">${NOTA[l.id]}</p>`:'')+
   (l.al.length?`<div class="warn"><b>Hay cambios publicados que todavía no rigen</b><details><summary style="min-height:44px">Ver cuáles y desde cuándo</summary>${l.al.map(a=>`<p style="margin:6px 0 0">${esc(a)}${/[.]$/.test(a)?'':'.'}</p>`).join('')}</details></div>`:'')+
-  (l.np?`<a class="pjb" href="#${l.id}-proyectos"><b>Proyectos de ley en trámite: ${l.np.toLocaleString('es-CL')}</b><span>Ver boletines del Congreso</span></a>`:'<p class="info">No hay proyectos en trámite vinculados a esta ley en Ley Chile.</p>')+(l.id==='civil'?`<a class="pjb" href="#apendice"><b>${AP}</b><span>Efecto retroactivo, matrimonio civil, cambio de nombre y otras leyes</span></a>`:'')+
+  (l.np?`<a class="pjb" href="#${l.id}-proyectos"><b>Proyectos de ley en trámite: ${l.np.toLocaleString('es-CL')}</b><span>Ver boletines del Congreso</span></a>`:'<p class="info">No hay proyectos en trámite vinculados a esta ley en Ley Chile.</p>')+(l.id==='civil'?`<a class="pjb" href="#apendice"><b>${AP}</b><span>Efecto retroactivo, matrimonio civil, cambio de nombre y otras leyes</span></a>`:'')+(l.g===RM||l.id==='civil'||l.id==='penal'?`<a class="pjb" href="#responsabilidad-medica"><b>${RM}</b><span>Todas las normas y los artículos relacionados</span></a>`:'')+
   (fav.length?`<h2>Artículos de consulta habitual</h2><ul class="quick">${fav.map(([a,t])=>`<li><a href="#${l.id}-art-${a}"><b>${esc(short(l.by[a]))}</b> ${t}</a></li>`).join('')}</ul>`:'')+
   `<h2>Índice</h2>`+kids(l,-1).map(i=>{const k=kids(l,i),b=isBook(l,i);
     if(!k.length||!b&&k.length>40)return`<ul class="t" style="margin:0;padding:0;border-top:1px solid var(--line)">${row(i)}</ul>`;
@@ -352,6 +376,7 @@ const route=async h=>{
   if(bo){$('ley').value='';if(!B){hero();M.innerHTML='<p role="status">Cargando boletines…</p>';try{await needB()}catch{if(me===turn)fail();return}if(me!==turn)return}
     const o=bo[4]&&B.o.find(x=>x.h===bo[4]);if(o||bo[3]){o?materia(o):bo[3]==='materias'?materias():orden(bo[3]);document.title=(o?o.n+', boletines':{materias:'Materias de los boletines',ingreso:'Boletines por fecha de ingreso',importancia:'Boletines por importancia'}[bo[3]])+' | Leyes y Normas';scrollTo(0,0);return}
     const c=B.m.some(m=>m.c===bo[1])&&bo[1];bills(c,bo[2]);document.title=(c?B.m.find(m=>m.c===c).n+', b':'B')+'oletines en el Congreso | Leyes y Normas';scrollTo(0,0);return}
+  if(h==='responsabilidad-medica'){$('ley').value='';respmed();document.title=RM+' | Leyes y Normas';scrollTo(0,0);return}
   if(h==='apendice'){$('ley').value='';apendice();document.title=AP+' | Leyes y Normas';scrollTo(0,0);return}
   const m=h.match(/^([a-z]+)(?:-(art|t|s|proyectos)(?:-(.+))?)?$/),l=m&&C.find(x=>x.id===m[1]);
   const S=h==='buscar'&&last?scope():l?[l]:[];
