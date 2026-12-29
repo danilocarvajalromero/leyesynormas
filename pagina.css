@@ -27,3 +27,4 @@ article{font:19px/1.65 "Source Serif 4",Georgia,serif;max-width:70ch;margin:20px
 .pn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:28px;padding-top:8px}.pn a{padding:10px 0;font-weight:600}
 footer{border-top:1px solid var(--line);padding-block:18px 28px;font-size:16px}
 @media print{header,footer,.pn,.c{display:none}}
+ins,del{background:light-dark(#fff0b3,#5a4a00)}ins{text-decoration:none}

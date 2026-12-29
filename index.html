@@ -47,6 +47,7 @@ h4.g4{font-size:18px;margin:0 0 10px}.rx{margin:14px 0 6px}.rx+.quick{margin-bot
 .laws b{font:600 21px/1.25 "Source Serif 4",Georgia,serif}.laws a:hover b{text-decoration:underline}
 .laws span{color:var(--soft);font-size:16px}.laws i{max-width:16ch;font-style:normal;color:var(--soft);font-size:16px;text-align:right}
 .info{color:var(--soft);margin:0 0 20px;max-width:75ch}
+.cb h2{margin-top:0;font-size:24px}.cb li{margin:6px 0}.cbx{border-top:1px solid var(--line);margin-top:28px;scroll-margin-top:90px}.ver{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 28px;margin:0 0 18px}.ver h3{font-size:16px;margin:10px 0 0}.ver p{margin:4px 0 0}.ver ins,.ver del{background:var(--mark);text-decoration-thickness:1px}.ver ins{text-decoration:none}
 .warn{background:var(--tint);padding:14px 18px;border-radius:4px;margin:0 0 20px;max-width:75ch}
 .pjb{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;background:var(--tint);border-radius:4px;padding:14px 18px;margin:0 0 32px;text-decoration:none}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 20px}header .top a{color:#fff;font-size:20px;font-weight:700;padding:10px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
@@ -330,9 +331,17 @@ const home=()=>{hero('Constitución, códigos y leyes de Chile');const G=[...new
   M.innerHTML=`<a class="pjb" href="#boletines"><b>Boletines en el Congreso</b><span>Últimos ingresados, más importantes y por materia</span></a><h2>Elige qué quieres consultar</h2><ul class="quick" id="ir">${G.map((g,i)=>`<li><a href="${g===AP?'#apendice':g===RM?'#responsabilidad-medica':g===CI?'#copropiedad-inmobiliaria':'#inicio'}" data-i="${i}">${g}</a></li>`).join('')}</ul>${G.map((g,i)=>`<h3 class="g" id="g${i}" tabindex="-1">${g}</h3>${g===AP?apx():g===RM?rmed():g===CI?copro():`<ul class="laws">${C.filter(l=>l.g===g).map(card).join('')}</ul>`}`).join('')}<p class="info">También puedes buscar arriba en todos los cuerpos a la vez o elegir uno en el menú.</p>`;
   // Las secciones sin página propia bajan hasta su lista en la portada.
   $('ir').onclick=e=>{const a=e.target.closest('a[href="#inicio"]');if(a){e.preventDefault();const h=$('g'+a.dataset.i);h.scrollIntoView();h.focus({preventScroll:true})}}};
+// Cambios con fecha: l.cb trae la fecha, la ley que los hace y los artículos; el detalle está en cambios-ID.json (fuente/cambios.py).
+const rige=l=>new Date>=new Date(l.cb.d+'T00:00');
+const avisoCb=l=>{const c=l.cb,f=fecha(c.d),n=c.c.length;return `<div class="warn cb"><h2>${rige(l)?'Esta ley cambió':'Esta ley cambia'} el ${f}</h2><p>${n===1?(rige(l)?'Cambió':'Cambia')+' un artículo':(rige(l)?'Cambiaron':'Cambian')+` ${n} artículos`}, según la <a href="${bcn(c.y[1])}">${esc(c.y[0])}</a>. ${rige(l)?'El índice y los artículos de esta página muestran todavía el texto anterior.':'Hasta el día anterior rige el texto que se muestra en esta página.'}</p><ul>${c.c.map(([a,b,t])=>`<li><a href="#${l.id}-cambios-${a}"><b>${esc(b)}</b></a>. ${esc(t)}</li>`).join('')}</ul><a class="bt" href="#${l.id}-cambios">Comparar el texto actual y el nuevo</a></div>`};
+const tramos=(T,e)=>T.map(([t,c])=>c?`<${e}>${esc(t)}</${e}>`:esc(t)).join('');
+const cambios=(l,X,a)=>{hero();const f=fecha(l.cb.d);
+  M.innerHTML=crumbs(l,[])+`<h2 style="font-size:32px">Cambios desde el ${f}</h2><p class="warn">Los hace la <a href="${bcn(l.cb.y[1])}">${esc(l.cb.y[0])}</a>. Se muestran solo los párrafos que cambian, con lo distinto destacado. El texto nuevo es el que publica Ley Chile y los resúmenes son de esta página.</p>${X.map(x=>`<section class="cbx" id="cb-${x.a}"><h2>${esc(x.l)}</h2><p><b>${esc(x.t)}</b></p>${x.c.map(([u,v])=>`<div class="ver">${u.length?`<div><h3>Hasta el ${fecha(antes(l.cb.d))}</h3><p>${tramos(u,'del')}</p></div>`:''}${v.length?`<div><h3>Desde el ${f}</h3><p>${tramos(v,'ins')}</p></div>`:`<div><h3>Desde el ${f}</h3><p>Este párrafo se elimina.</p></div>`}</div>`).join('')}<p>${x.n?'':`<a href="#${l.id}-art-${x.a}">Ver el ${esc(x.l.toLowerCase())} completo</a>`}</p></section>`).join('')}`;
+  if(a)$('cb-'+a)?.scrollIntoView()};
+const antes=d=>{const x=new Date(d+'T12:00Z');x.setUTCDate(x.getUTCDate()-1);return x.toISOString().slice(0,10)};
 const lawHome=l=>{hero(l.t);const fav=(FAV[l.id]||[]).filter(([a])=>l.by[a]);
   const row=j=>`<li><a href="#${l.id}-${top2(l,j)===j?'t':'s'}-${j}"><span>${esc(nm(l,j))}</span><span class="r">${range(l,j)}</span></a></li>`;
-  M.innerHTML=`<p class="info">${esc(l.o)}. Versión vigente desde el ${fecha(l.v)}. ${fuente(l)}</p>`+(NOTA[l.id]?`<p class="info">${NOTA[l.id]}</p>`:'')+
+  M.innerHTML=`<p class="info">${esc(l.o)}. Versión vigente desde el ${fecha(l.v)}. ${fuente(l)}</p>`+(l.cb?avisoCb(l):'')+(NOTA[l.id]?`<p class="info">${NOTA[l.id]}</p>`:'')+
   (l.al.length?`<div class="warn"><b>Hay cambios publicados que todavía no rigen</b><details><summary style="min-height:44px">Ver cuáles y desde cuándo</summary>${l.al.map(a=>`<p style="margin:6px 0 0">${esc(a)}${/[.]$/.test(a)?'':'.'}</p>`).join('')}</details></div>`:'')+
   (l.np?`<a class="pjb" href="#${l.id}-proyectos"><b>Proyectos de ley en trámite: ${l.np.toLocaleString('es-CL')}</b><span>Ver boletines del Congreso</span></a>`:l.u?'':'<p class="info">No hay proyectos en trámite vinculados a esta ley en Ley Chile.</p>')+(l.id==='civil'?`<a class="pjb" href="#apendice"><b>${AP}</b><span>Efecto retroactivo, matrimonio civil, cambio de nombre y otras leyes</span></a>`:'')+(l.g===RM||l.id==='civil'||l.id==='penal'?`<a class="pjb" href="#responsabilidad-medica"><b>${RM}</b><span>Todas las normas y los artículos relacionados</span></a>`:'')+(l.g===CI?`<a class="pjb" href="#copropiedad-inmobiliaria"><b>${CI}</b><span>La ley, sus reglamentos y los temas de consulta habitual</span></a>`:'')+
   (fav.length?`<h2>Artículos de consulta habitual</h2><ul class="quick">${fav.map(([a,t])=>`<li><a href="#${l.id}-art-${a}"><b>${esc(short(l.by[a]))}</b> ${t}</a></li>`).join('')}</ul>`:'')+
@@ -350,7 +359,7 @@ const title=(l,i,sec)=>{hero();
 };
 const art=a=>{hero();
   const l=a.law,k=l.A.indexOf(a),own=self===top;
-  M.innerHTML=crumbs(l,a.path.filter(i=>!isBook(l,i)))+`<article class="law one"><h1>${esc(a.l)}</h1>${paras(a)}</article>
+  M.innerHTML=crumbs(l,a.path.filter(i=>!isBook(l,i)))+`<article class="law one"><h1>${esc(a.l)}</h1>${l.cb?.c.some(c=>c[0]===a.a)?`<p class="warn"><b>${rige(l)?'Este artículo cambió':'Este artículo cambia'} el ${fecha(l.cb.d)}.</b> <a href="#${l.id}-cambios-${a.a}">Ver qué cambia</a></p>`:''}${paras(a)}</article>
   <div class="tools"><button id="cp">Copiar artículo</button>${own?'<button id="pr">Imprimir</button>':''}${fuente(l,a.i)}</div>
   <article>${mods(a)}</article>
   <div class="pn">${k?`<a href="${ha(l.A[k-1])}">‹ ${esc(l.A[k-1].l)}</a>`:''}${k<l.A.length-1?`<a href="${ha(l.A[k+1])}">${esc(l.A[k+1].l)} ›</a>`:'<span></span>'}</div>`;
@@ -472,7 +481,7 @@ const route=async h=>{
   if(h==='responsabilidad-medica'){$('ley').value='';respmed();document.title=RM+' | Leyes y Normas';scrollTo(0,0);return}
   if(h==='copropiedad-inmobiliaria'){$('ley').value='';copropiedad();document.title=CI+' | Leyes y Normas';scrollTo(0,0);return}
   if(h==='apendice'){$('ley').value='';apendice();document.title=AP+' | Leyes y Normas';scrollTo(0,0);return}
-  const m=h.match(/^([a-z]+)(?:-(art|t|s|proyectos)(?:-(.+))?)?$/),l=m&&C.find(x=>x.id===m[1]);
+  const m=h.match(/^([a-z]+)(?:-(art|t|s|proyectos|cambios)(?:-(.+))?)?$/),l=m&&C.find(x=>x.id===m[1]);
   const S=h==='buscar'&&last?scope():l?[l]:[];
   if(l)$('ley').value=l.id;else if(h!=='buscar')$('ley').value='';
   const wants=S.filter(x=>!x.A);
@@ -483,6 +492,9 @@ const route=async h=>{
   if(h==='buscar'&&last){(lastMode==='n'?norms:results)(last,S);t='Búsqueda'}
   else if(!l)home();
   else if(m[2]==='art'&&l.by[m[3]]){art(l.by[m[3]]);t=l.by[m[3]].l+', '+l.t}
+  else if(m[2]==='cambios'&&l.cb){
+    if(!l.cx){M.innerHTML='<p role="status">Cargando cambios…</p>';try{l.cx=await get('cambios-'+l.id+'.json')}catch{if(me===turn)fail();return}if(me!==turn)return}
+    cambios(l,l.cx,m[3]);t='Cambios desde el '+fecha(l.cb.d)+', '+l.t;sec=!!m[3]}
   else if(m[2]==='proyectos'){
     if(!l.pj){M.innerHTML='<p role="status">Cargando proyectos…</p>';try{const P=await get('proyectos-'+l.id+'.json');P.forEach(p=>p.f=pf(p));l.pj=P}catch{if(me===turn)fail();return}if(me!==turn)return}
     projects(l,l.pj);t='Proyectos de ley, '+l.t}
