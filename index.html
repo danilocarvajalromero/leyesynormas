@@ -127,7 +127,7 @@ footer p{max-width:75ch;margin:0 0 8px}
 <form id="f" role="search">
 <div class="f1"><label for="ley">Cuerpo normativo</label><select id="ley"><option value="">Todos</option></select></div>
 <fieldset class="f2"><legend>Buscar por</legend><div><label><input type="radio" name="by" id="by-p" value="p" checked><span>Palabra clave</span></label><label><input type="radio" name="by" id="by-n" value="n"><span>Norma</span></label></div></fieldset>
-<div class="f3"><label for="q" id="ql">Palabra clave</label><div class="row"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ej.: arrendamiento, culpa leve"><button>Buscar</button></div></div>
+<div class="f3"><label for="q" id="ql">Palabra clave o ley</label><div class="row"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ej.: arrendamiento, Ley 19.966"><button>Buscar</button></div></div>
 </form>
 <main id="m" tabindex="-1" style="outline:0"><p id="load" role="status">Cargando…</p></main>
 <footer>
@@ -529,15 +529,36 @@ const inTitles=(l,q)=>{const w=fold(q).replace(/"/g,'').trim().split(/\s+/).filt
 const tlist=(x,many)=>`<ul class="hits">${x.map(([l,i])=>`<li><a href="#${l.id}${isBook(l,i)?'':(i===top2(l,i)?'-t-':'-s-')+i}">${esc(nm(l,i))}</a><p class="r">${many?esc(l.t)+'. ':''}${l.n[i].u>=0?esc(nm(l,l.n[i].u))+'. ':''}${range(l,i)}</p></li>`).join('')}</ul>`;
 const inQ=q=>q.includes('"')?esc(q):'“'+esc(q)+'”';
 const scope=()=>$('ley').value?C.filter(l=>l.id===$('ley').value):C;
+// Leyes por número ("19966", "Ley 19.966", "DFL 458") o por nombre ("ley de tránsito"). También los nombres con que se las conoce.
+const ALIAS={civil:'CC',penal:'CP',procedimientocivil:'CPC',procesalpenal:'CPP',tribunales:'COT',constitucion:'CPR carta fundamental',insolvencia:'quiebras',arrendamiento:'arriendo arriendos',copropiedad:'condominios edificios',matrimonio:'divorcio',garantiassalud:'AUGE GES',pensiones:'AFP',pensionuniversal:'PGU',unioncivil:'AUC',vif:'VIF',urbanismo:'LGUC',consumidor:'LPDC SERNAC',compraspublicas:'ChileCompra Mercado Público',saludpublica:'isapre',posesionefectiva:'sucesión',adolescentes:'LRPA'};
+const TNORMA='ley|dl|dfl|decreto|convenio|resolucion exenta|resolucion|acta',ndot=s=>s.replace(/\./g,'').replace(/-$/,'');
+const nums=s=>[...fold(s).matchAll(new RegExp('\\b('+TNORMA+')\\s+(\\d[\\d.-]*)(?: de (\\d{4}))?','g'))].map(m=>({k:m[1].split(' ')[0],n:ndot(m[2]),y:m[3]}));
+const askNum=q=>{const s=fold(q).replace(/["“”]/g,'').replace(/[º°]/g,'').trim().replace(/^(la|el)\s+/,'').replace(/^decreto con fuerza de ley|^d\.\s*f\.\s*l\.?/,'dfl').replace(/^decreto ley|^d\.\s*l\.?/,'dl').replace(/^decreto supremo|^d\.\s*s\.?|^ds\b/,'decreto'),
+  m=s.match(new RegExp('^(?:('+TNORMA+')\\s*(?:(?:numero|nro|num|no|n)\\.?)?\\s*)?(\\d[\\d.]*(?:-\\d[\\d.]*)?)(?:\\s*(?:de|del|/)\\s*(?:ano\\s+)?(\\d{4}))?$'));
+  return m?{k:m[1]&&m[1].split(' ')[0],n:ndot(m[2]),y:m[3]}:null};
+const lawsFor=(q,S)=>{const a=askNum(q),R=[],add=(l,r)=>R.push([l,r]);
+  if(a){const ok=x=>x.n===a.n&&(!a.k||x.k===a.k)&&(!a.y||!x.y||x.y===a.y);
+    // Un número solo y corto suele ser un artículo: se compara únicamente con el número principal de cada norma.
+    for(const l of C){if(nums(l.c).some(ok))add(l,0);else if((a.k||a.n.length>3)&&nums(l.o).some(ok))add(l,1);else if((a.k||a.n.length>3)&&nums(l.t).some(ok))add(l,2)}
+  }else{const w=(fold(q).match(/[a-z0-9]+/g)||[]).filter(x=>!/^(ley|leyes|norma|normas|de|del|la|las|el|los|y|e|o|en|a|al|por|para|con|sobre|que|un|una)$/.test(x));
+    const re=w.map(x=>{const b=x.replace(/(es|s)$/,'');return wordRe(x.length>3&&b.length>3?b:x)}),all=f=>re.every(r=>f.search(r)>=0);
+    if(w.length)for(const l of S){const al=ALIAS[l.id]?fold(ALIAS[l.id]):'',t=fold(l.t);
+      if(w.every(x=>al.split(' ').includes(x)))add(l,0);else if(all(t))add(l,1);else if(all([t,fold(l.c),fold(l.o.replace(/, del Ministerio.*| y disposiciones transitorias/,'')),al].join(' ')))add(l,2)}}
+  return R.sort((x,y)=>x[1]-y[1]||x[0].t.length-y[0].t.length).map(x=>x[0])};
+// Un número de ley que no está en el sitio: se dice y se enlaza a la BCN.
+const lawMiss=q=>{const a=askNum(q);return a&&(a.k==='ley'||!a.k&&/^\d{4,5}$/.test(a.n)&&+a.n>=3000&&+a.n<30000)&&!lawsFor(q,C).length?a.n:''};
+const lawBox=(q,S)=>{const x=lawsFor(q,S),n=lawMiss(q);if(n){const d=(+n).toLocaleString('es-CL',{useGrouping:'always'});return `<p class="info">La Ley ${d} no está entre las normas de esta página. <a href="https://www.bcn.cl/leychile/navegar?idLey=${n}">Buscar la Ley ${d} en la BCN</a></p>`}
+  return x.length?`<h2 role="status">${x.length===1?'1 ley o norma':x.length+' leyes y normas'} para ${inQ(q)}</h2><ul class="laws" style="margin-bottom:${x.length>5?12:36}px">${x.slice(0,5).map(card).join('')}</ul>${x.length>5?`<details class="ti" style="margin-bottom:36px"><summary><b>Ver ${x.length===6?'la otra':'las otras '+(x.length-5)}</b></summary><ul class="laws">${x.slice(5).map(card).join('')}</ul></details>`:''}`:''};
 const norms=(q,S)=>{hero();
-  const many=S.length>1,as=S.map(l=>findArt(l,q)).filter(Boolean);
-  if(as.length){M.innerHTML=`<h2 role="status">${esc(as[0].l)}: ${as.length} ${as.length===1?'cuerpo normativo':'cuerpos normativos'}</h2><ul class="hits">${as.map(a=>`<li><a href="${ha(a)}">${esc(a.l)}, ${esc(a.law.t)}</a><p>${esc(a.p.join(' ').slice(0,260))}${a.p.join(' ').length>260?'…':''}</p></li>`).join('')}</ul>`;return}
+  const many=S.length>1,as=S.map(l=>findArt(l,q)).filter(Boolean),lb=lawBox(q,S);
+  if(!as.length&&lb&&askNum(q))return results(q,S); // es el número de una ley, no de un artículo
+  if(as.length){M.innerHTML=lb+`<h2 role="status">${esc(as[0].l)}: ${as.length} ${as.length===1?'cuerpo normativo':'cuerpos normativos'}</h2><ul class="hits">${as.map(a=>`<li><a href="${ha(a)}">${esc(a.l)}, ${esc(a.law.t)}</a><p>${esc(a.p.join(' ').slice(0,260))}${a.p.join(' ').length>260?'…':''}</p></li>`).join('')}</ul>`;return}
   const x=S.flatMap(l=>inTitles(l,q).map(i=>[l,i])),d=/\d/.test(q),b=`<p style="margin-top:22px"><button id="kw" class="bt">Buscar ${inQ(q)} en el texto de los artículos</button></p>`;
-  M.innerHTML=x.length?`<h2 role="status">${x.length===1?'1 título o párrafo':x.length+' títulos y párrafos'} sobre ${inQ(q)}</h2>${tlist(x,many)}${b}`:
-  `<h2 role="status">${d?'No se encontró el artículo':'No hay títulos con'} ${inQ(q)}</h2><p>${d?`${many?'Ningún cuerpo de esta página lo tiene.':'No está en '+esc(S[0].t)+'.'} Escribe solo el número, por ejemplo 19 o 3 bis, y revisa el cuerpo normativo elegido.`:'Escribe el número de un artículo o una materia del índice.'}</p>${b}`;
+  M.innerHTML=lb+(x.length?`<h2 role="status">${x.length===1?'1 título o párrafo':x.length+' títulos y párrafos'} sobre ${inQ(q)}</h2>${tlist(x,many)}${b}`:
+  `<h2 role="status">${d?'No se encontró el artículo':'No hay títulos con'} ${inQ(q)}</h2><p>${d?`${many?'Ningún cuerpo de esta página lo tiene.':'No está en '+esc(S[0].t)+'.'} Escribe solo el número, por ejemplo 19 o 3 bis, y revisa el cuerpo normativo elegido.`:'Escribe el número de un artículo o una materia del índice.'}</p>${b}`);
   $('kw').onclick=()=>{setMode('p');search(q)}};
 const results=(q,S)=>{hero();
-  const many=S.length>1,terms=[...fold(q).matchAll(/"([^"]+)"|([^\s"]+)/g)].map(m=>(m[1]||m[2].replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,'')).trim()).filter(Boolean),res=terms.map(wordRe);
+  const many=S.length>1,terms=[...fold(q).matchAll(/"([^"]+)"|([^\s"]+)/g)].map(m=>(m[1]||m[2].replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,'')).trim()).filter(Boolean),res=terms.map(t=>/^\d{1,2}\.?\d{3}$/.test(t)?new RegExp('(?<![a-z0-9.])'+t.replace(/\.?(\d{3})$/,'\\.?$1')+'(?!\\d)','g'):wordRe(t)),lb=book?'':lawBox(q,S);
   let hits=!res.length?[]:S.flatMap(l=>l.A).map(a=>{let s=0;for(const r of res){const c=(a.f.match(r)||[]).length;if(!c)return null;s+=Math.min(c,5)}return{a,s:s/Math.sqrt(a.f.length+300)}}).filter(Boolean);
   const gk=a=>many?a.law.id:String(a.path[0]),groups=[...new Set(hits.map(h=>gk(h.a)))],gn=g=>many?C.find(l=>l.id===g).t:S[0].n[g].k;
   if(!many)groups.sort((x,y)=>x-y);
@@ -550,15 +571,15 @@ const results=(q,S)=>{hero();
     const on=new Uint8Array(p.length);res.forEach(r=>{for(const m of f.matchAll(r))on.fill(1,m.index,m.index+m[0].length)});
     let o=st?'… ':'',c=0;for(let i=st;i<en;i++){if(on[i]!==c){o+=on[i]?'<mark>':'</mark>';c=on[i]}o+=esc(p[i])}return o+(c?'</mark>':'')+(en<p.length?' …':'')};
   const x=book?[]:S.flatMap(l=>inTitles(l,q).filter(i=>!isBook(l,i)).map(i=>[l,i]));
-  M.innerHTML=`<div class="bar"><h2 role="status">${hits.length?hits.length.toLocaleString('es-CL')+(hits.length===1?' artículo':' artículos')+' con':'Sin resultados para'} ${inQ(q)}</h2>${groups.length>1?`<select id="bk" aria-label="Filtrar resultados"><option value="">Todos los resultados</option>${groups.map(g=>`<option value="${g}"${book===g?' selected':''}>${esc(gn(g))} (${count[g]})</option>`).join('')}</select>`:''}</div>`+
+  M.innerHTML=lb+`<div class="bar"><h2 role="status">${hits.length?hits.length.toLocaleString('es-CL')+(hits.length===1?' artículo':' artículos')+' con':lb?'Ningún artículo contiene':'Sin resultados para'} ${inQ(q)}</h2>${groups.length>1?`<select id="bk" aria-label="Filtrar resultados"><option value="">Todos los resultados</option>${groups.map(g=>`<option value="${g}"${book===g?' selected':''}>${esc(gn(g))} (${count[g]})</option>`).join('')}</select>`:''}</div>`+
   (x.length?`<details class="ti"><summary><b>${x.length===1?'1 título o párrafo':x.length+' títulos y párrafos'} sobre esta materia</b></summary>${tlist(x,many)}</details>`:'')+
   (hits.length?`<ul class="hits">${hits.slice(0,shown).map(({a})=>`<li><a href="${ha(a)}">${esc(a.l)}${many?', '+esc(a.law.t):''}</a><p>${snip(a)}</p><small>${esc(nm(a.law,top2(a.law,a.s)))}</small></li>`).join('')}</ul>${hits.length>shown?`<button id="more">Mostrar más artículos</button>`:''}`:
-  `<p>Prueba con menos palabras o con otra forma, por ejemplo “arrendamiento” en vez de “arriendo”.${many?'':' También puedes elegir “Todos” en el menú de cuerpo normativo.'}</p>`);
+  lb?'':`<p>Prueba con menos palabras o con otra forma, por ejemplo “arrendamiento” en vez de “arriendo”.${many?'':' También puedes elegir “Todos” en el menú de cuerpo normativo.'}</p>`);
   if($('bk'))$('bk').onchange=e=>{book=e.target.value;shown=30;results(q,S);$('bk')?.focus()};
   if($('more'))$('more').onclick=()=>{const y=scrollY;shown+=30;results(q,S);scrollTo(0,y)};
 };
 const mode=()=>$('by-n').checked?'n':'p';
-const setMode=v=>{$('by-'+v).checked=true;const n=v==='n';$('q').placeholder=n?'Ej.: 19, 3 bis, compraventa':'Ej.: arrendamiento, culpa leve';$('ql').textContent=n?'Número de artículo o materia':'Palabra clave'};
+const setMode=v=>{$('by-'+v).checked=true;const n=v==='n';$('q').placeholder=n?'Ej.: 19, 3 bis, compraventa':'Ej.: arrendamiento, Ley 19.966';$('ql').textContent=n?'Número de artículo o de ley, o materia':'Palabra clave o ley'};
 $('by-p').onchange=$('by-n').onchange=()=>{setMode(mode());$('q').focus()};
 const go=h=>{cur=h;try{location.hash=h}catch{}route(h)};
 const search=async q=>{if(!C.length){wait=q;return}
@@ -584,7 +605,7 @@ const route=async h=>{
   const S=h==='buscar'&&last?scope():l?[l]:[];
   if(l)$('ley').value=l.id;else if(h!=='buscar')$('ley').value='';
   const wants=S.filter(x=>!x.A);
-  if(wants.length){let k=0;const say=()=>{if(me===turn)M.innerHTML=`<p role="status">Cargando ${wants.length===1?esc(wants[0].t):`textos: ${k} de ${wants.length}`}…</p>`};say();
+  if(wants.length){let k=0;if(h==='buscar'){hero();M.innerHTML=lawBox(last,S)+'<p id="cg" role="status"></p>'}else M.innerHTML='<p id="cg" role="status"></p>';const say=()=>{if(me===turn&&$('cg'))$('cg').textContent=`Cargando ${wants.length===1?wants[0].t:`textos: ${k} de ${wants.length}`}…`};say();
     try{await Promise.all(wants.map(x=>need(x).then(()=>{k++;say()})))}catch{if(me===turn)fail();return}
     if(me!==turn)return}
   let t='',sec=false;
