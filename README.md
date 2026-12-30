@@ -2,7 +2,7 @@
 
 Sitio estático para consultar la Constitución, los códigos y las leyes de Chile, y los proyectos de ley en trámite. Se publica con GitHub Pages desde la rama `main`.
 
-Los textos provienen de Ley Chile (Biblioteca del Congreso Nacional) y del Senado. Los proyectos de ley se actualizan cada mañana. La página es informativa y no reemplaza la publicación oficial.
+Los textos provienen de Ley Chile (Biblioteca del Congreso Nacional) y del Senado. Los proyectos de ley se actualizan todos los días. La página es informativa y no reemplaza la publicación oficial.
 
 ## Páginas para buscadores
 
