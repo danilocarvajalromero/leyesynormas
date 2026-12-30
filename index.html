@@ -380,7 +380,7 @@ const apendice=()=>{hero(AP);M.innerHTML=`<p class="info">Leyes que complementan
 // Responsabilidad médica: además de sus normas, enlaza los artículos generales que ya están en otros cuerpos.
 const RM='Responsabilidad médica',RMX=[['civil','Código Civil',[['1547','Grados de culpa'],['1558','Perjuicios que se indemnizan'],['2314','Obligación de indemnizar'],['2316','Quiénes responden'],['2317','Solidaridad'],['2320','Responsabilidad por el hecho ajeno'],['2329','Reparación de todo daño'],['2332','Prescripción']]],['penal','Código Penal',[['491','Negligencia de médicos y otros profesionales'],['490','Cuasidelitos por imprudencia temeraria'],['492','Cuasidelitos con infracción de reglamentos'],['247','Secreto profesional'],['313-a','Ejercicio ilegal de la medicina']]],['administracion','Ley de Bases de la Administración del Estado',[['42','Falta de servicio']]]];
 const na=a=>a.replace(/-([a-z])$/,(m,c)=>' '+c.toUpperCase()).replace('quater','quáter').replace(/-/g,' ');
-const otros=X=>`<h4 class="g4">Artículos de otros cuerpos que también se aplican</h4>${X.map(([s,t,L])=>`<p class="rx"><a href="#${s}">${t}</a></p><ul class="quick">${L.map(([a,x])=>`<li><a href="#${s}-art-${a}"><b>${na(a)}</b> ${x}</a></li>`).join('')}</ul>`).join('')}`;
+const otros=X=>`<h4 class="g4">Artículos de otros cuerpos que también se aplican</h4>${X.map(([s,t,L])=>`<p class="rx"><a href="#${s}">${esc(C.find(l=>l.id===s)?.t||t)}</a></p><ul class="quick">${L.map(([a,x])=>`<li><a href="#${s}-art-${a}"><b>${na(a)}</b> ${x}</a></li>`).join('')}</ul>`).join('')}`;
 const rmed=()=>`<ul class="laws">${C.filter(l=>l.g===RM).map(card).join('')}</ul>${otros(RMX)}`;
 const respmed=()=>{hero(RM);M.innerHTML=`<p class="info">Normas sobre la responsabilidad de médicos, hospitales y clínicas, los derechos del paciente y la mediación y los reclamos en salud. Es una selección de esta página, no una lista oficial.</p>${rmed()}`};
 // Derecho laboral: portada que reúne el Código del Trabajo, las leyes especiales, los reglamentos y los convenios (fuente/laboral.py).
@@ -461,7 +461,7 @@ const art=a=>{hero();
   <div class="tools"><button id="cp">Copiar artículo</button>${own?'<button id="pr">Imprimir</button>':''}${fuente(l,a.i)}</div>
   <article>${mods(a)}</article>
   <div class="pn">${k?`<a href="${ha(l.A[k-1])}">‹ ${esc(l.A[k-1].l)}</a>`:''}${k<l.A.length-1?`<a href="${ha(l.A[k+1])}">${esc(l.A[k+1].l)} ›</a>`:'<span></span>'}</div>`;
-  $('cp').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(`${a.l}. ${l.t} (${l.o}).\n\n${a.p.join('\n\n')}`);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar artículo',2000)};
+  $('cp').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(`${a.l}. ${l.tt} (${l.o}).\n\n${a.p.join('\n\n')}`);b.textContent='Copiado'}catch{b.textContent='No se pudo copiar'}setTimeout(()=>b.textContent='Copiar artículo',2000)};
   if(own)$('pr').onclick=()=>print();
 };
 // Lista de boletines con filtros; la usan los proyectos de cada cuerpo y la sección del Congreso.
@@ -609,7 +609,8 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h===cur){cu
 // Si esta página salió de una copia guardada y ya hay otra publicada, se recarga una sola vez.
 if(location.protocol==='https:'||location.hostname==='localhost')fetch(location.pathname,{cache:'no-cache'}).then(r=>{const m=r.ok&&r.headers.get('last-modified'),k='pagina-al-dia';
   if(m&&new Date(m)-new Date(document.lastModified)>1000&&sessionStorage.getItem(k)!==m){sessionStorage.setItem(k,m);if(!$('q').value)location.reload()}}).catch(()=>{});
-Promise.all([get('leyes.json'),get('portada.json').catch(()=>null)]).then(([c,pt])=>{C=c;PT=pt;const g=(t,f)=>`<optgroup label="${t}">${c.filter(f).map(l=>`<option value="${l.id}">${esc(l.t)}${/^Ley/.test(l.c)?' ('+l.c.slice(4)+')':''}</option>`).join('')}</optgroup>`;
+Promise.all([get('leyes.json'),get('portada.json').catch(()=>null)]).then(([c,pt])=>{c.forEach(l=>{l.tt=l.t;l.t=l.tn||l.t});C=c;PT=pt; // tn: nombre con su número (fuente/numeros.py)
+  const g=(t,f)=>`<optgroup label="${t}">${c.filter(f).map(l=>`<option value="${l.id}">${esc(l.t)}</option>`).join('')}</optgroup>`;
   $('ley').innerHTML='<option value="">Todos</option>'+[...new Set(c.map(l=>l.g))].map(x=>g(x,l=>l.g===x)).join('');
   setMode(mode());route();if(wait){$('q').value=wait;history.replaceState(null,'',location.pathname);search(wait)}}).catch(fail);
 }
