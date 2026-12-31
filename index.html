@@ -134,7 +134,7 @@ footer p{max-width:75ch;margin:0 0 8px}
 <p>Los textos provienen de <a href="https://www.bcn.cl/leychile/">Ley Chile, Biblioteca del Congreso Nacional</a>, en la versión vigente entre el 26 y el 29 de diciembre de 2026. El Reglamento Tipo de Copropiedad proviene del <a href="https://www.minvu.gob.cl/nueva-ley-de-copropiedad-inmobiliaria/">Ministerio de Vivienda y Urbanismo</a>. Los proyectos de ley provienen de Ley Chile y del <a href="https://tramitacion.senado.cl/appsenado/templates/tramitacion/index.php">Senado</a>, y se actualizan todos los días.</p>
 <p>Esta página es informativa y no reemplaza la publicación oficial. Las tildes y mayúsculas de los títulos del índice se adaptaron para facilitar la lectura; los artículos conservan el texto de la fuente.</p>
 <p><a href="https://buscaleyes.cl/leyes/">Todas las leyes y códigos, artículo por artículo</a></p>
-<p style="font-size:18px"><b>Última actualización: <span id="fb">30 de diciembre de 2026</span></b><br>Corresponde a los boletines del Congreso.</p>
+<p style="font-size:18px"><b>Última actualización: <span id="fb">31 de diciembre de 2026</span></b><br>Corresponde a los boletines del Congreso.</p>
 </footer>
 <script>
 {
@@ -494,7 +494,7 @@ const filters=(P,ph,o={})=>{let n=40;const O=o.or||'m';const count=f=>{const c={
   $('fl').oninput=()=>{n=40;draw()};
   if($('lf'))$('lf').onclick=()=>{$('fl').querySelectorAll('.cl select,.cl input[type=date]').forEach(e=>e.value='');$('f-or').value=O;$('pu').checked=$('py').checked=false;n=40;draw();$('fl').querySelector('summary').focus()};
   draw()};
-const B0='20261230'; // fecha de los datos; la cambia fuente/diario cada día
+const B0='20261231'; // fecha de los datos; la cambia fuente/diario cada día
 const BF=fecha(B0.slice(0,4)+'-'+B0.slice(4,6)+'-'+B0.slice(6));
 const projects=(l,P)=>{hero();
   M.innerHTML=crumbs(l,[])+`<h2 style="font-size:32px">Proyectos de ley en trámite</h2><p class="warn"><b>No son derecho vigente.</b> Son boletines del Congreso que Ley Chile vincula con ${esc(l.id==='penal'?'el Código Penal':l.o)}${l.id==='civil'?', norma que también contiene leyes sobre registro civil, alimentos y herencias':l.id==='alimentos'?'. Como Ley Chile los reúne con los del Código Civil, aquí se muestran solo los que mencionan esta ley o las pensiones de alimentos':/DFL 1 de 2000/.test(l.o)?'. Como Ley Chile los reúne con los del Código Civil, aquí se muestran solo los que nombran esta ley en su título':''}. Se listan solo los que el Senado informaba “en tramitación” el ${BF}, del movimiento más reciente al más antiguo. Los que ingresaron hace poco se agregan cuando su título nombra la norma. <a href="#boletines">Ver todos los boletines por materia</a></p><div id="fl"></div>`;
